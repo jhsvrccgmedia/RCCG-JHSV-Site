@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="image" href="/assets/photos/hero_background.jpg" fetchpriority="high" />
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=88" />
+<link rel="stylesheet" href="styles.css?v=89" />
 
 <script>
   // Upcoming events come from Church Center via /api/events.php (see scripts.js).
@@ -171,6 +171,46 @@
     </div>
     <div style="text-align: center;" class="reveal">
       <a class="btn btn-outline" href="/about">Learn More <span class="arrow">&rarr;</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="rtb-home" aria-labelledby="rtbHomeTitle">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Year-End Offering Campaign &middot; Nehemiah 2:20</div>
+      <h2 class="display" id="rtbHomeTitle">Ready to Build</h2>
+      <p class="rtb-tagline">Securing today, building tomorrow.</p>
+      <p class="lede">Together, we will raise $250,000 by December 31: $100,000 to keep our doors open in 2027, and $150,000 toward the down payment on a church home of our own.</p>
+      <div class="btn-row">
+        <a class="btn btn-gold" href="/ready-to-build#ways-to-give" data-magnetic>Give now <span class="arrow">&rarr;</span></a>
+        <a class="btn btn-ghost-on-dark" href="/ready-to-build">See the vision</a>
+      </div>
+    </div>
+    <div class="rtb-home-panel reveal" data-rtb-progress>
+      <div class="rtb-home-figures">
+        <div>
+          <span class="rtb-raised" data-rtb-given>$0</span>
+          <div class="rtb-of">given toward $250,000</div>
+        </div>
+        <div class="rtb-countdown">
+          <span class="rtb-countdown-num" data-rtb-days>&nbsp;</span>
+          <span class="rtb-countdown-label" data-rtb-days-label>days to go</span>
+        </div>
+      </div>
+      <div class="rtb-meter" role="progressbar" aria-label="Ready to Build campaign progress" aria-valuemin="0" aria-valuemax="250000" aria-valuenow="0" aria-valuetext="$0 of $250,000 given" data-rtb-meter>
+        <div class="rtb-meter-track">
+          <div class="rtb-meter-pledged" data-rtb-pledged-bar></div>
+          <div class="rtb-meter-fill" data-rtb-fill><span class="rtb-meter-spark"></span></div>
+          <div class="rtb-meter-mark" style="left: 40%;" aria-hidden="true"></div>
+        </div>
+        <div class="rtb-meter-scale" aria-hidden="true">
+          <span class="rtb-scale-mark" style="left: 40%;"><strong>$100K</strong> Rent</span>
+          <span class="rtb-scale-end"><strong>$250K</strong> Goal</span>
+        </div>
+      </div>
+      <p class="rtb-legend" data-rtb-legend hidden><span class="rtb-key rtb-key-given" aria-hidden="true"></span>Given <span class="rtb-key rtb-key-pledged" aria-hidden="true"></span>Pledged</p>
+      <p class="rtb-updated">Updated weekly<span data-rtb-updated></span>.</p>
     </div>
   </div>
 </section>
@@ -416,6 +456,6 @@
   </div>
 </footer>
 
-<script src="scripts.js?v=39" defer></script>
+<script src="scripts.js?v=40" defer></script>
 </body>
 </html>

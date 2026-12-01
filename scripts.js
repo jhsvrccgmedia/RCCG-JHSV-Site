@@ -824,8 +824,10 @@
 
     // ---- Transparent topbar over the home hero ----
     var topbar = document.querySelector('.topbar');
-    var heroV2 = document.querySelector('.hero.hero-v2');
-    if (topbar && heroV2 && document.body.dataset.page === 'home') {
+    // Home hero and the Ready to Build campaign hero both sit under it.
+    var heroV2 = document.querySelector('.hero.hero-v2, .rtb-hero');
+    var overHeroPages = { 'home': 1, 'ready-to-build': 1 };
+    if (topbar && heroV2 && overHeroPages[document.body.dataset.page]) {
       var updateTopbar = function () {
         if (window.innerWidth <= 920) {
           topbar.classList.remove('over-hero');
@@ -852,6 +854,151 @@
 
     // ---- Prayer Line modal (Monday Prayer dial-in info) ----
     initPrayerModal();
+
+    // ---- Ready to Build campaign progress (/ready-to-build + home) ----
+    initCampaignProgress();
+  }
+
+  // ---------------------------------------------------------------------
+  // Ready to Build — year-end campaign progress
+  //
+  // Any [data-rtb-progress] block (campaign page + homepage highlight)
+  // is filled from /assets/data/ready-to-build.json, which the church
+  // office updates weekly. The bar fills and the numbers count up the
+  // first time the block scrolls into view. [data-rtb-days] shows the
+  // days left until December 31. If the file can't be loaded, the
+  // numbers already written in the HTML stay on screen.
+  // ---------------------------------------------------------------------
+  // Function declarations (not top-level vars) so they're ready when
+  // initUI() runs, which happens before the rest of this file executes.
+  function rtbDataUrl() { return '/assets/data/ready-to-build.json'; }
+  function rtbDeadline() { return new Date('2026-12-31T23:59:59-08:00'); }
+
+  function initCampaignProgress() {
+    var blocks = document.querySelectorAll('[data-rtb-progress]');
+    var dayEls = document.querySelectorAll('[data-rtb-days]');
+    if (!blocks.length && !dayEls.length) return;
+
+    renderCampaignCountdown();
+    if (!blocks.length) return;
+
+    fetch(rtbDataUrl(), { cache: 'no-cache', headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var goal = Math.max(1, Number(data.goal) || 250000);
+        var given = Math.max(0, Number(data.given) || 0);
+        var pledged = Math.max(0, Number(data.pledged) || 0);
+        blocks.forEach(function (block) {
+          applyCampaignProgress(block, goal, given, pledged, data.updated);
+        });
+      })
+      .catch(function (err) {
+        if (window.console) console.warn('[ready-to-build] progress data unavailable:', err);
+        blocks.forEach(function (block) {
+          var meter = block.querySelector('[data-rtb-meter]');
+          if (meter) revealWhenVisible(meter, function () { meter.classList.add('is-in'); });
+        });
+      });
+  }
+
+  function applyCampaignProgress(block, goal, given, pledged, updated) {
+    var givenPct = Math.min(given / goal, 1);
+    var pledgedPct = Math.min((given + pledged) / goal, 1);
+    var remaining = Math.max(goal - given, 0);
+    var pct = given / goal * 100;
+    var pctText = given > 0 && pct < 1 ? '<1%' : Math.floor(pct) + '%';
+
+    var meter = block.querySelector('[data-rtb-meter]');
+    if (meter) {
+      meter.style.setProperty('--rtb-given', givenPct.toFixed(4));
+      meter.style.setProperty('--rtb-pledged', pledgedPct.toFixed(4));
+      meter.setAttribute('aria-valuemax', String(goal));
+      meter.setAttribute('aria-valuenow', String(given));
+      meter.setAttribute('aria-valuetext', formatUsd(given) + ' of ' + formatUsd(goal) + ' given' +
+        (pledged ? ', plus ' + formatUsd(pledged) + ' pledged' : ''));
+      if (given <= 0) meter.setAttribute('data-empty', '');
+      else meter.removeAttribute('data-empty');
+    }
+
+    var pledgedStat = block.querySelector('[data-rtb-pledged-stat]');
+    if (pledgedStat) pledgedStat.hidden = pledged <= 0;
+    var legend = block.querySelector('[data-rtb-legend]');
+    if (legend) legend.hidden = pledged <= 0;
+
+    var percentEl = block.querySelector('[data-rtb-stat="percent"]');
+    if (percentEl) percentEl.textContent = pctText;
+
+    var updatedEl = block.querySelector('[data-rtb-updated]');
+    var updatedText = formatCampaignDate(updated);
+    if (updatedEl && updatedText) updatedEl.textContent = ' · last updated ' + updatedText;
+
+    var counters = [];
+    block.querySelectorAll('[data-rtb-given], [data-rtb-stat="given"]').forEach(function (el) { counters.push([el, given]); });
+    block.querySelectorAll('[data-rtb-stat="pledged"]').forEach(function (el) { counters.push([el, pledged]); });
+    block.querySelectorAll('[data-rtb-stat="remaining"]').forEach(function (el) { counters.push([el, remaining]); });
+
+    revealWhenVisible(meter || block, function () {
+      if (meter) meter.classList.add('is-in');
+      counters.forEach(function (c) { countUpUsd(c[0], c[1]); });
+    });
+  }
+
+  function renderCampaignCountdown() {
+    var msLeft = rtbDeadline().getTime() - Date.now();
+    var days = Math.ceil(msLeft / 86400000);
+    document.querySelectorAll('[data-rtb-days]').forEach(function (el) {
+      var label = el.parentElement && el.parentElement.querySelector('[data-rtb-days-label]');
+      if (msLeft <= 0) {
+        el.textContent = 'Thank you';
+        if (label) label.textContent = 'for building with us';
+      } else if (days <= 1) {
+        el.textContent = 'Today';
+        if (label) label.textContent = 'is the last day to give for 2026';
+      } else {
+        el.textContent = String(days);
+        if (label) label.textContent = 'days to go';
+      }
+    });
+  }
+
+  function revealWhenVisible(el, cb) {
+    if (!('IntersectionObserver' in window)) { cb(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { io.disconnect(); cb(); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(el);
+  }
+
+  function countUpUsd(el, target) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || target <= 0) { el.textContent = formatUsd(target); return; }
+    var duration = 1800;
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var t = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = formatUsd(target * eased);
+      if (t < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function formatUsd(n) {
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  // "2026-12-01" -> "Dec 1, 2026" (no time-zone shift).
+  function formatCampaignDate(ymdStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymdStr || ''));
+    if (!m) return '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   // ---------------------------------------------------------------------

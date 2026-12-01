@@ -88,12 +88,17 @@ ErrorDocument 504 /504.shtml
 
   # HTML pages and clean-URL paths must always revalidate so newly deployed
   # markup (with bumped ?v= query strings on assets) reaches users immediately.
+  # Campaign progress numbers are edited weekly: always check for a newer copy.
+  <Files "ready-to-build.json">
+    Header set Cache-Control "no-cache"
+  </Files>
+
   <FilesMatch "\.html?$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
   # Apache serves clean URLs (e.g. /about) by rewriting to .html, but the
   # response is still flagged as MultiViews-resolved; this matches by path.
-  <If "%{REQUEST_URI} =~ m#^/(|about|new|events|give|contact|live|privacy)/?$#">
+  <If "%{REQUEST_URI} =~ m#^/(|about|new|events|give|contact|live|privacy|ready-to-build)/?$#">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </If>
 </IfModule>
@@ -101,6 +106,7 @@ ErrorDocument 504 /504.shtml
 <IfModule mod_mime.c>
   AddType application/xml .xml
   AddType text/plain .txt
+  AddType application/json .json
   AddType image/svg+xml .svg
   AddType image/x-icon .ico
   AddType font/woff2 .woff2
