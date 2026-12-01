@@ -857,6 +857,9 @@
 
     // ---- Ready to Build campaign progress (/ready-to-build + home) ----
     initCampaignProgress();
+
+    // ---- Ready to Build "Share this" (native share + copy link) ----
+    initCampaignShare();
   }
 
   // ---------------------------------------------------------------------
@@ -933,7 +936,10 @@
 
     var updatedEl = block.querySelector('[data-rtb-updated]');
     var updatedText = formatCampaignDate(updated);
-    if (updatedEl && updatedText) updatedEl.textContent = ' · last updated ' + updatedText;
+    if (updatedEl && updatedText) {
+      updatedEl.textContent = 'Last updated ' + updatedText;
+      updatedEl.hidden = false;
+    }
 
     var counters = [];
     block.querySelectorAll('[data-rtb-given], [data-rtb-stat="given"]').forEach(function (el) { counters.push([el, given]); });
@@ -993,12 +999,74 @@
     return '$' + Math.round(n).toLocaleString('en-US');
   }
 
-  // "2026-12-01" -> "Dec 1, 2026" (no time-zone shift).
-  function formatCampaignDate(ymdStr) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymdStr || ''));
+  // "2026-12-01 12:30" -> "Dec 1, 2026 at 12:30 PM PT"; "2026-12-01" -> "Dec 1, 2026".
+  // The time is Pacific clock time as typed by the office, shown as-is
+  // (no time-zone conversion), so every visitor sees the same text.
+  function formatCampaignDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String(str || '').trim());
     if (!m) return '';
     var d = new Date(+m[1], +m[2] - 1, +m[3], 12);
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    var out = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    if (m[4] !== undefined) {
+      var h = +m[4], min = m[5];
+      if (h > 23 || +min > 59) return out;
+      var suffix = h >= 12 ? 'PM' : 'AM';
+      var h12 = h % 12 === 0 ? 12 : h % 12;
+      out += ' at ' + h12 + ':' + min + ' ' + suffix + ' PT';
+    }
+    return out;
+  }
+
+  // Native share sheet where the browser has one (most phones), and a
+  // "Copy link" button with a short confirmation message.
+  function initCampaignShare() {
+    var status = document.querySelector('[data-rtb-share-status]');
+    var url = 'https://rccgjhsv.org/ready-to-build';
+    var say = function (msg) {
+      if (!status) return;
+      status.textContent = msg;
+      clearTimeout(say.t);
+      say.t = setTimeout(function () { status.textContent = ''; }, 4000);
+    };
+
+    var shareBtn = document.querySelector('[data-rtb-share]');
+    if (shareBtn && navigator.share) {
+      shareBtn.hidden = false;
+      shareBtn.addEventListener('click', function () {
+        navigator.share({
+          title: 'Ready to Build | Jesus House Silicon Valley',
+          text: 'Join Jesus House Silicon Valley\u2019s Ready to Build campaign: $250,000 by December 31.',
+          url: url
+        }).catch(function () { /* closed the share sheet */ });
+      });
+    }
+
+    document.querySelectorAll('[data-rtb-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var link = btn.getAttribute('data-rtb-copy') || url;
+        var done = function () { say('Link copied. Thank you for sharing!'); };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(link).then(done, function () { fallbackCopy(link) ? done() : say(link); });
+        } else {
+          fallbackCopy(link) ? done() : say(link);
+        }
+      });
+    });
+
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) { return false; }
+    }
   }
 
   // ---------------------------------------------------------------------
