@@ -1,7 +1,7 @@
 {
   "_howto": "Update weekly, then upload this one file. Whole dollars, no $ or commas. given = money received so far. pledged = promised but not yet received (leave 0 to hide). updated = the date you changed it (YYYY-MM-DD).",
   "goal": 250000,
-  "given": 0,
+  "given": 12000,
   "pledged": 0,
   "updated": "2026-12-01"
 }

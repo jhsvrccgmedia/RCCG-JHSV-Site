@@ -4069,3 +4069,45 @@ body[data-page="ready-to-build"] { padding-top: 0; }
   background: repeating-linear-gradient(-45deg, rgba(233, 180, 76, 0.5) 0 4px, rgba(233, 180, 76, 0.22) 4px 8px);
 }
 .rtb-legend + .rtb-updated { margin-top: 8px; }
+
+/* ---------- Homepage highlight: site orange instead of campaign gold ----------
+   The campaign page and Give banner keep gold as their accent; on the
+   homepage the highlight uses the site's Coral Flame so it matches the
+   rest of the page. Re-points the gold tokens and the few hard-coded
+   gold tints used by the shared progress components. */
+.rtb-home {
+  --rtb-gold: var(--coral-500);
+  --rtb-gold-soft: var(--coral-300);
+  --rtb-gold-deep: var(--coral-600);
+  background:
+    radial-gradient(55% 90% at 100% 0%, rgba(232, 93, 60, 0.18), transparent 60%),
+    linear-gradient(135deg, var(--plum-900) 0%, var(--plum-700) 100%);
+}
+.rtb-home::before {
+  background-image:
+    linear-gradient(rgba(232, 93, 60, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 93, 60, 0.06) 1px, transparent 1px);
+}
+.rtb-home .eyebrow { color: var(--coral-300); }
+.rtb-home .rtb-tagline { color: var(--coral-300); }
+.rtb-home-panel { border-color: rgba(232, 93, 60, 0.28); }
+.rtb-home .rtb-raised {
+  background: linear-gradient(180deg, #FFE3D6 0%, var(--coral-300) 45%, var(--coral-500) 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+}
+.rtb-home .rtb-countdown-label { color: var(--coral-300); }
+.rtb-home .rtb-meter-track { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(232, 93, 60, 0.22); }
+.rtb-home .rtb-meter-fill {
+  background: linear-gradient(90deg, var(--coral-700) 0%, var(--coral-500) 55%, var(--coral-300) 100%);
+  box-shadow: 0 0 24px rgba(232, 93, 60, 0.55), 0 0 2px rgba(255, 227, 214, 0.9) inset;
+}
+.rtb-home .rtb-meter-pledged {
+  background: repeating-linear-gradient(-45deg,
+    rgba(232, 93, 60, 0.34) 0 8px, rgba(232, 93, 60, 0.16) 8px 16px);
+}
+.rtb-home .rtb-meter-spark { background: #FFEDE5; box-shadow: 0 0 12px 4px rgba(241, 166, 142, 0.9); }
+.rtb-home .rtb-key-given { background: linear-gradient(90deg, var(--coral-700), var(--coral-300)); }
+.rtb-home .rtb-key-pledged {
+  background: repeating-linear-gradient(-45deg, rgba(232, 93, 60, 0.55) 0 4px, rgba(232, 93, 60, 0.25) 4px 8px);
+}
