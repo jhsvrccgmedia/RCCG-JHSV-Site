@@ -3329,6 +3329,15 @@ body[data-page="ready-to-build"] { padding-top: 0; }
     background-position: 0 0, 0 0, 56% 22%;
   }
 }
+/* Phones: the photo is taller than the hero here, so push it down a
+   little to bring the speaker's face clear of the header. The extra
+   height keeps the bottom covered. */
+@media (max-width: 600px) {
+  .rtb-hero-photo {
+    background-size: cover, cover, auto 114%;
+    background-position: 0 0, 0 0, 56% 80px;
+  }
+}
 .rtb-hero-grid {
   position: absolute; inset: 0;
   z-index: -2;
