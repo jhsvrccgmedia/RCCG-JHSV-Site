@@ -3313,7 +3313,7 @@ body[data-page="ready-to-build"] { padding-top: 0; }
   background:
     linear-gradient(90deg, rgba(31, 10, 29, 0.94) 0%, rgba(42, 14, 39, 0.82) 42%, rgba(42, 14, 39, 0.55) 100%),
     linear-gradient(0deg, rgba(31, 10, 29, 0.95) 0%, rgba(31, 10, 29, 0) 45%),
-    url('assets/photos/service_sunday.jpg') center / cover no-repeat;
+    url('assets/campaign/rtb-hero-worship.jpg') center 30% / cover no-repeat;
   animation: rtb-kenburns 26s ease-out both;
 }
 .rtb-hero-grid {
