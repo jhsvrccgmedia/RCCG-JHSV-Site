@@ -4145,3 +4145,140 @@ body[data-page="ready-to-build"] { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .rtb-share-flyer img, .rtb-share-flyer:hover img { transform: none; transition: none; }
 }
+
+/* =====================================================================
+   Header dropdown: Give > Ways to give / Ready to Build
+   Desktop: opens on hover, keyboard focus, or the chevron button.
+   Mobile menu: sub-links show indented under Give (no toggle needed).
+   ===================================================================== */
+.topbar .nav-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.topbar .nav-sub-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+.topbar .nav-sub-toggle svg { width: 12px; height: 12px; transition: transform 0.25s var(--ease-out); }
+.topbar .nav-sub-toggle:hover { color: var(--plum-600); }
+.topbar .nav-sub-toggle:focus-visible { outline: 2px solid var(--plum-600); outline-offset: 2px; }
+.topbar .nav-group.is-open .nav-sub-toggle svg,
+.topbar .nav-group:hover .nav-sub-toggle svg,
+.topbar .nav-group:focus-within .nav-sub-toggle svg { transform: rotate(180deg); }
+
+.topbar .nav-sub {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 60;
+  min-width: 220px;
+  padding-top: 14px;          /* hover bridge between the link and the card */
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0s linear 0.2s;
+}
+.topbar .nav-sub::before {
+  content: '';
+  position: absolute;
+  inset: 14px 0 0 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: -1;
+}
+.topbar .nav-group:hover .nav-sub,
+.topbar .nav-group:focus-within .nav-sub,
+.topbar .nav-group.is-open .nav-sub {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0s;
+}
+.topbar .nav-sub a {
+  display: block;
+  margin: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.topbar .nav-sub a + a { margin-top: -2px; }
+/* Dark text on the white card, even when the bar is transparent over a hero. */
+body .topbar nav .nav-sub a,
+body .topbar.over-hero nav .nav-sub a:not(.btn-watch) { color: var(--text-primary); }
+body .topbar nav .nav-sub a:hover,
+body .topbar nav .nav-sub a:focus-visible,
+body .topbar.over-hero nav .nav-sub a:not(.btn-watch):hover {
+  background: var(--plum-50);
+  color: var(--plum-700);
+  outline: none;
+}
+body .topbar nav .nav-sub a.active { color: var(--plum-600); }
+.topbar .nav-sub-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--coral-600);
+}
+@media (min-width: 921px) {
+  body[data-page="home"] .topbar.over-hero .nav-sub-toggle,
+  body[data-page="ready-to-build"] .topbar.over-hero .nav-sub-toggle { color: rgba(250, 246, 240, 0.85); }
+}
+
+/* Mobile menu: Give, then its sub-links indented underneath. */
+@media (max-width: 920px) {
+  .topbar.menu-open nav .nav-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .topbar .nav-sub-toggle,
+  .topbar .nav-sub .nav-sub-overview { display: none; }
+  .topbar .nav-sub,
+  .topbar .nav-group:hover .nav-sub,
+  .topbar .nav-group:focus-within .nav-sub {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    text-align: center;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+  .topbar .nav-sub::before { display: none; }
+  .topbar.menu-open nav .nav-sub a {
+    margin: 0;
+    padding: 2px 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .topbar.menu-open nav .nav-sub a:hover { background: none; }
+  .topbar.menu-open nav .nav-sub a::before { content: '\21B3\00a0'; color: var(--coral-500); }
+  .topbar .nav-sub-note { display: block; margin: 2px 0 0; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar .nav-sub, .topbar .nav-sub-toggle svg { transition: none; }
+}

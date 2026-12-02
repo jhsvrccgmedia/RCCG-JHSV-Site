@@ -31,6 +31,10 @@
     if (!page) return;
     document.querySelectorAll('[data-page="' + page + '"]').forEach(function (a) {
       a.classList.add('active');
+      // A page inside a dropdown (e.g. Ready to Build) also lights up its parent (Give).
+      var group = a.closest('[data-nav-group]');
+      var parent = group && group.querySelector('.nav-parent');
+      if (parent) parent.classList.add('active');
     });
   }
 
@@ -42,6 +46,45 @@
     document.querySelectorAll('[data-current-year]').forEach(function (el) {
       el.textContent = year;
     });
+
+    // ---- Header dropdowns (Give > Ways to give / Ready to Build) ----
+    // Hover and keyboard focus open them via CSS; the chevron button
+    // toggles them for touch screens and screen readers.
+    var navGroups = document.querySelectorAll('[data-nav-group]');
+    if (navGroups.length) {
+      var closeGroups = function (except) {
+        navGroups.forEach(function (g) {
+          if (g === except) return;
+          g.classList.remove('is-open');
+          var t = g.querySelector('.nav-sub-toggle');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+      };
+      navGroups.forEach(function (g) {
+        var t = g.querySelector('.nav-sub-toggle');
+        if (!t) return;
+        t.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = !g.classList.contains('is-open');
+          closeGroups(g);
+          g.classList.toggle('is-open', open);
+          t.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      });
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-nav-group]')) closeGroups(null);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var openGroup = document.querySelector('[data-nav-group].is-open, [data-nav-group]:focus-within');
+        closeGroups(null);
+        if (openGroup && openGroup.contains(document.activeElement)) {
+          var t = openGroup.querySelector('.nav-sub-toggle');
+          if (t) t.focus();
+          if (document.activeElement && document.activeElement.blur && openGroup.querySelector('.nav-sub').contains(document.activeElement)) document.activeElement.blur();
+        }
+      });
+    }
 
     // ---- Mobile nav toggle ----
     var topbar = document.querySelector('.topbar');
