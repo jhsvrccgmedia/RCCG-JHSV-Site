@@ -16,19 +16,21 @@
 <meta property="og:description" content="Join our year-end campaign: $250,000 by December 31 to keep our doors open in 2027 and build toward a church home of our own." />
 <meta property="og:url" content="https://rccgjhsv.org/ready-to-build" />
 <meta property="og:locale" content="en_US" />
-<meta property="og:image" content="https://rccgjhsv.org/assets/photos/service_sunday.jpg" />
-<meta property="og:image:alt" content="Worship at RCCG Jesus House Silicon Valley in San Jose, CA" />
+<meta property="og:image" content="https://rccgjhsv.org/assets/campaign/ready-to-build-flyer.jpg" />
+<meta property="og:image:width" content="2000" />
+<meta property="og:image:height" content="1545" />
+<meta property="og:image:alt" content="Ready to Build: Jesus House Silicon Valley year-end offering campaign, goal $250,000 by December 31, 2026" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Ready to Build | RCCG Jesus House Silicon Valley" />
 <meta name="twitter:description" content="Help us raise $250,000 by December 31 to secure our 2027 rent and build toward a church home of our own." />
-<meta name="twitter:image" content="https://rccgjhsv.org/assets/photos/service_sunday.jpg" />
+<meta name="twitter:image" content="https://rccgjhsv.org/assets/campaign/ready-to-build-flyer.jpg" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="image" href="/assets/photos/service_sunday.jpg" fetchpriority="high" />
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=89" />
+<link rel="stylesheet" href="styles.css?v=92" />
 
 <script src="https://js.churchcenter.com/modal/v1"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32.png" />
@@ -83,7 +85,14 @@
     <a href="/new" data-page="new">I'm new</a>
     <a href="/about" data-page="about">About</a>
     <a href="/events" data-page="events">Events</a>
-    <a href="/give" data-page="give">Give</a>
+    <div class="nav-group" data-nav-group>
+      <a class="nav-parent" href="/give" data-page="give">Give</a>
+      <button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="navSubGive" aria-label="More giving links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="nav-sub" id="navSubGive">
+        <a class="nav-sub-overview" href="/give" data-page="give">Ways to give</a>
+        <a href="/ready-to-build" data-page="ready-to-build">Ready to Build<span class="nav-sub-note">Year-end campaign</span></a>
+      </div>
+    </div>
     <a href="/contact" data-page="contact">Contact</a>
     <a class="btn btn-watch" href="/live" data-page="live" data-magnetic>Watch live</a>
   </nav>
@@ -166,7 +175,7 @@
       <div><dt>Of our goal</dt><dd data-rtb-stat="percent">0%</dd></div>
     </dl>
     <p class="rtb-legend reveal" data-rtb-legend hidden><span class="rtb-key rtb-key-given" aria-hidden="true"></span>Given <span class="rtb-key rtb-key-pledged" aria-hidden="true"></span>Pledged</p>
-    <p class="rtb-updated reveal">Updated weekly<span data-rtb-updated></span>. Thank you for building with us.</p>
+    <p class="rtb-updated reveal" data-rtb-updated hidden></p>
   </div>
 </section>
 
@@ -276,10 +285,6 @@
         <h3>Give online</h3>
         <p>Once, weekly or monthly, by card or bank. Opens straight to our campaign fund.</p>
         <div class="rtb-give-actions">
-          <figure class="rtb-qr">
-            <img src="assets/campaign/qr-give.svg" alt="QR code to give to Ready to Build on Church Center" width="112" height="112" loading="lazy" />
-            <figcaption>Scan to give</figcaption>
-          </figure>
           <a class="btn btn-primary"
              href="https://rccgjhsv.churchcenter.com/giving/to/pledge"
              data-open-in-church-center-modal="true"
@@ -290,12 +295,8 @@
       <article class="rtb-give-card">
         <div class="rtb-give-label">Zelle</div>
         <h3>jhsvprojects</h3>
-        <p>Scan with your phone&rsquo;s camera or your bank&rsquo;s app to send with Zelle. Please add the memo &ldquo;Ready to Build.&rdquo;</p>
+        <p>Send from your bank&rsquo;s app with Zelle. On your phone, tap the button below to open it ready to send. Please add the memo &ldquo;Ready to Build.&rdquo;</p>
         <div class="rtb-give-actions">
-          <figure class="rtb-qr">
-            <img src="assets/campaign/qr-zelle.svg" alt="Zelle QR code for jhsvprojects" width="112" height="112" loading="lazy" />
-            <figcaption>Scan with Zelle</figcaption>
-          </figure>
           <a class="btn btn-outline" href="https://enroll.zellepay.com/qr-codes?data=ewogICJ0b2tlbiIgOiAiamhzdnByb2plY3RzIiwKICAiYWN0aW9uIiA6ICJwYXltZW50IiwKICAibmFtZSIgOiAiVEhFIFJFREVFTUVEIENIUklTVElBTiBDSFVSQ0ggT0YgR09EIC0iCn0=" target="_blank" rel="noopener">Open in Zelle <span class="arrow">&rarr;</span></a>
         </div>
         <p class="rtb-give-note">Sending to: The Redeemed Christian Church of God</p>
@@ -333,6 +334,39 @@
         <h3>Give stock</h3>
         <p>Gifts of stock are welcome. Call the church office and we will walk you through it.</p>
         <a class="card-cta" href="tel:+14082386400">Call (408) 238-6400</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rtb-share" id="share" aria-labelledby="rtbShareTitle">
+  <div class="wrap">
+    <div class="rtb-share-layout">
+      <figure class="rtb-share-flyer reveal">
+        <img src="assets/campaign/ready-to-build-flyer.jpg" alt="Ready to Build campaign flyer: $250,000 goal by December 31, 2026, with a QR code to the pledge form" width="2000" height="1545" loading="lazy" />
+      </figure>
+      <div class="reveal">
+        <div class="eyebrow">Share this</div>
+        <h2 class="display" id="rtbShareTitle">Help us spread the word.</h2>
+        <p class="lede">Send the campaign to family and friends, post it on your socials, or download the flyer to share in your group chats.</p>
+        <div class="btn-row rtb-share-main">
+          <a class="btn btn-primary" href="assets/campaign/ready-to-build-flyer.png" download="Ready-to-Build-Flyer.png" data-magnetic>
+            <svg class="rtb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download flyer (PNG)
+          </a>
+          <button class="btn btn-outline" type="button" data-rtb-share hidden>
+            <svg class="rtb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+            Share
+          </button>
+        </div>
+        <ul class="rtb-share-links" aria-label="Share the campaign">
+          <li><a href="https://wa.me/?text=Join%20Jesus%20House%20Silicon%20Valley%27s%20Ready%20to%20Build%20campaign%3A%20https%3A%2F%2Frccgjhsv.org%2Fready-to-build" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frccgjhsv.org%2Fready-to-build" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="sms:?&amp;body=Join%20Jesus%20House%20Silicon%20Valley%27s%20Ready%20to%20Build%20campaign%3A%20https%3A%2F%2Frccgjhsv.org%2Fready-to-build">Text</a></li>
+          <li><a href="mailto:?subject=Ready%20to%20Build%20%E2%80%94%20Jesus%20House%20Silicon%20Valley&amp;body=Jesus%20House%20Silicon%20Valley%20is%20raising%20%24250%2C000%20by%20December%2031%20to%20secure%20our%202027%20rent%20and%20build%20toward%20a%20church%20home%20of%20our%20own.%20Learn%20more%20and%20give%3A%20https%3A%2F%2Frccgjhsv.org%2Fready-to-build">Email</a></li>
+          <li><button type="button" data-rtb-copy="https://rccgjhsv.org/ready-to-build">Copy link</button></li>
+        </ul>
+        <p class="rtb-share-status" data-rtb-share-status role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>
@@ -406,7 +440,7 @@
           <details><summary>What is your EIN for employer matching?</summary><p>Our EIN is <strong>46-3334001</strong>, and we are listed on <strong>Benevity</strong>. Search for us in your employer&rsquo;s giving portal. Many matches expire at year-end, so submit your match before December 31.</p></details>
           <details><summary>Where does my gift go?</summary><p>The first <strong>$100,000</strong> goes to the Rent Fund to keep our doors open in 2027. The next <strong>$150,000</strong> goes toward the down payment on a church home of our own.</p></details>
           <details><summary>Can I pledge now and give later?</summary><p>Yes. A pledge is a statement of intent: choose a total, then give once, weekly, or monthly through 2027. You can change it anytime. <a href="https://rccgjhsv.churchcenter.com/people/forms/1371036" data-open-in-church-center-modal="true">Make a pledge online</a> or pick up a pledge card in the lobby.</p></details>
-          <details><summary>How do I give with Zelle?</summary><p>Scan the Zelle QR code above with your phone&rsquo;s camera or your bank&rsquo;s app, or open the &ldquo;Open in Zelle&rdquo; link on your phone. The recipient shows as <strong>The Redeemed Christian Church of God</strong> (jhsvprojects). Please add the memo &ldquo;Ready to Build.&rdquo;</p></details>
+          <details><summary>How do I give with Zelle?</summary><p>On your phone, tap &ldquo;Open in Zelle&rdquo; above to open it ready to send. The recipient shows as <strong>The Redeemed Christian Church of God</strong> (jhsvprojects). Please add the memo &ldquo;Ready to Build.&rdquo;</p></details>
           <details><summary>Who can I talk to about a larger gift or stock?</summary><p>Call the church office at <a href="tel:+14082386400">(408) 238-6400</a> or email <a href="mailto:finance@rccgjhsv.org">finance@rccgjhsv.org</a>. We are glad to help with gifts of stock, business partnerships, and planned giving.</p></details>
         </div>
       </div>
@@ -474,6 +508,7 @@
           <a href="/events">Events</a>
           <a href="/live#sermons">Sermons</a>
           <a href="/give">Give</a>
+          <a href="/ready-to-build">Ready to Build</a>
           <a href="/contact">Contact</a>
         </div>
       </div>
@@ -504,6 +539,6 @@
   </div>
 </footer>
 
-<script src="scripts.js?v=40" defer></script>
+<script src="scripts.js?v=42" defer></script>
 </body>
 </html>

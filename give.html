@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=89" />
+<link rel="stylesheet" href="styles.css?v=92" />
 
 <script src="https://js.churchcenter.com/modal/v1"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32.png" />
@@ -108,7 +108,14 @@
     <a href="/new" data-page="new">I'm new</a>
     <a href="/about" data-page="about">About</a>
     <a href="/events" data-page="events">Events</a>
-    <a href="/give" data-page="give">Give</a>
+    <div class="nav-group" data-nav-group>
+      <a class="nav-parent" href="/give" data-page="give">Give</a>
+      <button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="navSubGive" aria-label="More giving links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="nav-sub" id="navSubGive">
+        <a class="nav-sub-overview" href="/give" data-page="give">Ways to give</a>
+        <a href="/ready-to-build" data-page="ready-to-build">Ready to Build<span class="nav-sub-note">Year-end campaign</span></a>
+      </div>
+    </div>
     <a href="/contact" data-page="contact">Contact</a>
     <a class="btn btn-watch" href="/live" data-page="live" data-magnetic>Watch live</a>
   </nav>
@@ -128,7 +135,7 @@
         <span class="rtb-banner-title">Ready to Build</span>
         <span class="rtb-banner-desc">$250,000 by December 31 to secure our 2027 rent and build toward a church home of our own.</span>
       </span>
-      <span class="btn btn-gold rtb-banner-btn">Learn more &amp; give <span class="arrow">&rarr;</span></span>
+      <span class="btn btn-gold rtb-banner-btn">Learn More <span class="arrow">&rarr;</span></span>
     </a>
   </div>
 </section>
@@ -309,6 +316,7 @@
           <a href="/events">Events</a>
           <a href="/live#sermons">Sermons</a>
           <a href="/give">Give</a>
+          <a href="/ready-to-build">Ready to Build</a>
           <a href="/contact">Contact</a>
         </div>
       </div>
@@ -339,6 +347,6 @@
   </div>
 </footer>
 
-<script src="scripts.js?v=40" defer></script>
+<script src="scripts.js?v=42" defer></script>
 </body>
 </html>

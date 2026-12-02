@@ -1,7 +1,7 @@
 {
-  "_howto": "Update weekly, then upload this one file. Whole dollars, no $ or commas. given = money received so far. pledged = promised but not yet received (leave 0 to hide). updated = the date you changed it (YYYY-MM-DD).",
+  "_howto": "Update weekly, then upload this one file. Whole dollars, no $ or commas. given = money received so far. pledged = promised but not yet received (leave 0 to hide). updated = when you changed it, Pacific time, as YYYY-MM-DD HH:MM in 24-hour time (e.g. 2026-12-07 14:30 shows as Dec 7, 2026 at 2:30 PM PT).",
   "goal": 250000,
-  "given": 0,
+  "given": 12000,
   "pledged": 0,
-  "updated": "2026-12-01"
+  "updated": "2026-12-01 12:30"
 }

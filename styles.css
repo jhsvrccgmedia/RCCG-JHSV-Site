@@ -3782,27 +3782,6 @@ body[data-page="ready-to-build"] { padding-top: 0; }
   color: var(--coral-600);
 }
 .rtb-give-note { font-size: 12.5px !important; color: var(--text-muted) !important; }
-.rtb-qr {
-  flex-shrink: 0;
-  margin: 0;
-  text-align: center;
-}
-.rtb-qr img {
-  display: block;
-  width: 112px; height: 112px;
-  padding: 10px;
-  background: #fff;
-  border-radius: 14px;
-  border: 1px solid var(--border-soft);
-}
-.rtb-qr figcaption {
-  margin-top: 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
 .rtb-give-featured {
   background:
     radial-gradient(90% 70% at 100% 0%, rgba(233, 180, 76, 0.18), transparent 60%),
@@ -3813,8 +3792,6 @@ body[data-page="ready-to-build"] { padding-top: 0; }
 }
 .rtb-give-featured .rtb-give-label { color: var(--rtb-gold); }
 .rtb-give-featured p { color: rgba(250, 246, 240, 0.8); }
-.rtb-give-featured .rtb-qr img { border-color: transparent; }
-.rtb-give-featured .rtb-qr figcaption { color: rgba(250, 246, 240, 0.6); }
 .rtb-give-featured .btn-primary {
   background: var(--parchment); color: var(--plum-700); border-color: var(--parchment);
 }
@@ -4069,3 +4046,239 @@ body[data-page="ready-to-build"] { padding-top: 0; }
   background: repeating-linear-gradient(-45deg, rgba(233, 180, 76, 0.5) 0 4px, rgba(233, 180, 76, 0.22) 4px 8px);
 }
 .rtb-legend + .rtb-updated { margin-top: 8px; }
+
+/* ---------- Homepage highlight: site orange instead of campaign gold ----------
+   The campaign page and Give banner keep gold as their accent; on the
+   homepage the highlight uses the site's Coral Flame so it matches the
+   rest of the page. Re-points the gold tokens and the few hard-coded
+   gold tints used by the shared progress components. */
+.rtb-home {
+  --rtb-gold: var(--coral-500);
+  --rtb-gold-soft: var(--coral-300);
+  --rtb-gold-deep: var(--coral-600);
+  background:
+    radial-gradient(55% 90% at 100% 0%, rgba(232, 93, 60, 0.18), transparent 60%),
+    linear-gradient(135deg, var(--plum-900) 0%, var(--plum-700) 100%);
+}
+.rtb-home::before {
+  background-image:
+    linear-gradient(rgba(232, 93, 60, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 93, 60, 0.06) 1px, transparent 1px);
+}
+.rtb-home .eyebrow { color: var(--coral-300); }
+.rtb-home .rtb-tagline { color: var(--coral-300); }
+.rtb-home-panel { border-color: rgba(232, 93, 60, 0.28); }
+.rtb-home .rtb-raised {
+  background: linear-gradient(180deg, #FFE3D6 0%, var(--coral-300) 45%, var(--coral-500) 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+}
+.rtb-home .rtb-countdown-label { color: var(--coral-300); }
+.rtb-home .rtb-meter-track { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(232, 93, 60, 0.22); }
+.rtb-home .rtb-meter-fill {
+  background: linear-gradient(90deg, var(--coral-700) 0%, var(--coral-500) 55%, var(--coral-300) 100%);
+  box-shadow: 0 0 24px rgba(232, 93, 60, 0.55), 0 0 2px rgba(255, 227, 214, 0.9) inset;
+}
+.rtb-home .rtb-meter-pledged {
+  background: repeating-linear-gradient(-45deg,
+    rgba(232, 93, 60, 0.34) 0 8px, rgba(232, 93, 60, 0.16) 8px 16px);
+}
+.rtb-home .rtb-meter-spark { background: #FFEDE5; box-shadow: 0 0 12px 4px rgba(241, 166, 142, 0.9); }
+.rtb-home .rtb-key-given { background: linear-gradient(90deg, var(--coral-700), var(--coral-300)); }
+.rtb-home .rtb-key-pledged {
+  background: repeating-linear-gradient(-45deg, rgba(232, 93, 60, 0.55) 0 4px, rgba(232, 93, 60, 0.25) 4px 8px);
+}
+.rtb-updated[hidden] { display: none; }
+
+/* ---------- Share this ---------- */
+.rtb-share-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+.rtb-share-flyer { margin: 0; }
+.rtb-share-flyer img {
+  display: block;
+  width: 100%; height: auto;
+  border-radius: 18px;
+  box-shadow: 0 30px 60px -24px rgba(42, 14, 39, 0.45), 0 0 0 1px rgba(42, 14, 39, 0.06);
+  transform: rotate(-1.2deg);
+  transition: transform 0.5s var(--ease-out);
+}
+.rtb-share-flyer:hover img { transform: rotate(0deg) scale(1.01); }
+.rtb-share h2.display { margin: 14px 0 16px; }
+.rtb-share .lede { margin-bottom: 26px; }
+.rtb-ico { width: 18px; height: 18px; flex-shrink: 0; }
+.rtb-share-main .btn[hidden] { display: none; }
+.rtb-share-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+}
+.rtb-share-links a,
+.rtb-share-links button {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--plum-600);
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease-out), color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+.rtb-share-links a:hover,
+.rtb-share-links button:hover { border-color: var(--rtb-gold-deep); color: var(--plum-700); transform: translateY(-1px); }
+.rtb-share-status { min-height: 22px; margin-top: 12px; font-size: 13.5px; color: var(--rtb-gold-deep); font-weight: 600; }
+@media (max-width: 900px) {
+  .rtb-share-layout { grid-template-columns: 1fr; gap: 40px; }
+  .rtb-share-flyer img { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rtb-share-flyer img, .rtb-share-flyer:hover img { transform: none; transition: none; }
+}
+
+/* =====================================================================
+   Header dropdown: Give > Ways to give / Ready to Build
+   Desktop: opens on hover, keyboard focus, or the chevron button.
+   Mobile menu: sub-links show indented under Give (no toggle needed).
+   ===================================================================== */
+.topbar .nav-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.topbar .nav-sub-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+.topbar .nav-sub-toggle svg { width: 12px; height: 12px; transition: transform 0.25s var(--ease-out); }
+.topbar .nav-sub-toggle:hover { color: var(--plum-600); }
+.topbar .nav-sub-toggle:focus-visible { outline: 2px solid var(--plum-600); outline-offset: 2px; }
+.topbar .nav-group.is-open .nav-sub-toggle svg,
+.topbar .nav-group:hover .nav-sub-toggle svg,
+.topbar .nav-group:focus-within .nav-sub-toggle svg { transform: rotate(180deg); }
+
+.topbar .nav-sub {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 60;
+  min-width: 220px;
+  padding-top: 14px;          /* hover bridge between the link and the card */
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0s linear 0.2s;
+}
+.topbar .nav-sub::before {
+  content: '';
+  position: absolute;
+  inset: 14px 0 0 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: -1;
+}
+.topbar .nav-group:hover .nav-sub,
+.topbar .nav-group:focus-within .nav-sub,
+.topbar .nav-group.is-open .nav-sub {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0s;
+}
+.topbar .nav-sub a {
+  display: block;
+  margin: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.topbar .nav-sub a + a { margin-top: -2px; }
+/* Dark text on the white card, even when the bar is transparent over a hero. */
+body .topbar nav .nav-sub a,
+body .topbar.over-hero nav .nav-sub a:not(.btn-watch) { color: var(--text-primary); }
+body .topbar nav .nav-sub a:hover,
+body .topbar nav .nav-sub a:focus-visible,
+body .topbar.over-hero nav .nav-sub a:not(.btn-watch):hover {
+  background: var(--plum-50);
+  color: var(--plum-700);
+  outline: none;
+}
+body .topbar nav .nav-sub a.active { color: var(--plum-600); }
+.topbar .nav-sub-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--coral-600);
+}
+@media (min-width: 921px) {
+  body[data-page="home"] .topbar.over-hero .nav-sub-toggle,
+  body[data-page="ready-to-build"] .topbar.over-hero .nav-sub-toggle { color: rgba(250, 246, 240, 0.85); }
+}
+
+/* Mobile menu: Give, then its sub-links indented underneath. */
+@media (max-width: 920px) {
+  .topbar.menu-open nav .nav-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .topbar .nav-sub-toggle,
+  .topbar .nav-sub .nav-sub-overview { display: none; }
+  .topbar .nav-sub,
+  .topbar .nav-group:hover .nav-sub,
+  .topbar .nav-group:focus-within .nav-sub {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    text-align: center;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+  .topbar .nav-sub::before { display: none; }
+  .topbar.menu-open nav .nav-sub a {
+    margin: 0;
+    padding: 2px 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .topbar.menu-open nav .nav-sub a:hover { background: none; }
+  .topbar.menu-open nav .nav-sub a::before { content: '\21B3\00a0'; color: var(--coral-500); }
+  .topbar .nav-sub-note { display: block; margin: 2px 0 0; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar .nav-sub, .topbar .nav-sub-toggle svg { transition: none; }
+}
