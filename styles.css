@@ -3316,8 +3316,8 @@ body[data-page="ready-to-build"] { padding-top: 0; }
     url('assets/campaign/rtb-hero-worship.jpg');
   background-size: cover, cover, cover;
   background-repeat: no-repeat;
-  /* Photo focal point: the worship leader and stage. */
-  background-position: 0 0, 0 0, 70% 30%;
+  /* Photo focal point: the speaker at the pulpit. */
+  background-position: 0 0, 0 0, 75% 25%;
   animation: rtb-kenburns 26s ease-out both;
 }
 @media (max-width: 920px) {
@@ -3326,7 +3326,7 @@ body[data-page="ready-to-build"] { padding-top: 0; }
       linear-gradient(180deg, rgba(31, 10, 29, 0.55) 0%, rgba(42, 14, 39, 0.78) 45%, rgba(31, 10, 29, 0.94) 100%),
       linear-gradient(0deg, rgba(31, 10, 29, 0.95) 0%, rgba(31, 10, 29, 0) 45%),
       url('assets/campaign/rtb-hero-worship.jpg');
-    background-position: 0 0, 0 0, 42% 30%;
+    background-position: 0 0, 0 0, 56% 22%;
   }
 }
 .rtb-hero-grid {
