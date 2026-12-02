@@ -3311,10 +3311,23 @@ body[data-page="ready-to-build"] { padding-top: 0; }
   position: absolute; inset: -4%;
   z-index: -3;
   background:
-    linear-gradient(90deg, rgba(31, 10, 29, 0.94) 0%, rgba(42, 14, 39, 0.82) 42%, rgba(42, 14, 39, 0.55) 100%),
+    linear-gradient(90deg, rgba(31, 10, 29, 0.92) 0%, rgba(42, 14, 39, 0.70) 40%, rgba(42, 14, 39, 0.30) 100%),
     linear-gradient(0deg, rgba(31, 10, 29, 0.95) 0%, rgba(31, 10, 29, 0) 45%),
-    url('assets/campaign/rtb-hero-worship.jpg') center 30% / cover no-repeat;
+    url('assets/campaign/rtb-hero-worship.jpg');
+  background-size: cover, cover, cover;
+  background-repeat: no-repeat;
+  /* Photo focal point: the worship leader and stage. */
+  background-position: 0 0, 0 0, 70% 30%;
   animation: rtb-kenburns 26s ease-out both;
+}
+@media (max-width: 920px) {
+  .rtb-hero-photo {
+    background-image:
+      linear-gradient(180deg, rgba(31, 10, 29, 0.55) 0%, rgba(42, 14, 39, 0.78) 45%, rgba(31, 10, 29, 0.94) 100%),
+      linear-gradient(0deg, rgba(31, 10, 29, 0.95) 0%, rgba(31, 10, 29, 0) 45%),
+      url('assets/campaign/rtb-hero-worship.jpg');
+    background-position: 0 0, 0 0, 42% 30%;
+  }
 }
 .rtb-hero-grid {
   position: absolute; inset: 0;
