@@ -14,7 +14,16 @@
  * and often get YouTube's consent or bot-check page instead. Checking
  * from our own server is faster and far more reliable.
  *
- * How "live" is detected, from https://www.youtube.com/channel/<ID>/live:
+ * Two ways to detect "live", best first:
+ *
+ * 1. Official YouTube Data API (when a key is configured, see
+ *    ytl_api_key() below). Each check reads the channel's public RSS feed
+ *    (free) and asks videos.list which of those videos is live or
+ *    scheduled (1 quota unit; under 2,000 a day at most, of 10,000 free).
+ *    The key is sent in the X-Goog-Api-Key header, never in a URL.
+ *
+ * 2. Fallback, if no key or the API errors: read the channel's /live page.
+ *    From https://www.youtube.com/channel/<ID>/live:
  *   - live:     "isLive":true / "isLiveNow":true / "Started streaming"
  *   - upcoming: "isUpcoming":true / "upcomingEventData"
  *   - the video id comes from the page itself (several fallbacks), so the
@@ -42,6 +51,7 @@ const MAX_VIDEOS    = 6;
 const RATE_LIMIT    = 120;    // requests per IP ...
 const RATE_WINDOW   = 60;     // ... per this many seconds
 const ALLOWED_ORIGINS = array('https://rccgjhsv.org', 'https://www.rccgjhsv.org');
+const API_CANDIDATES  = 6;    // newest feed videos to ask the API about
 
 // ---- Hardening ------------------------------------------------------
 @ini_set('display_errors', '0');
@@ -86,7 +96,7 @@ if (!ytl_fresh($status, LIVE_TTL) && !$coolingDown) {
     $lock = @fopen($dir . '/yt-live.lock', 'c');
     if ($lock && @flock($lock, LOCK_EX | LOCK_NB)) {
         try {
-            $status = ytl_check_live();
+            $status = ytl_check_live($status, $feed, $feedFile);
             $status['fetched_at'] = time();
             ytl_write_json($statusFile, $status);
             @unlink($failFile);
@@ -125,6 +135,7 @@ if (isset($state['status']) && $state['status'] === 'live' && !ytl_fresh($state,
     $state = array('status' => 'offline');
 }
 
+$feed   = ytl_read_json($feedFile) ?: $feed;   // the API path may have refreshed it
 $videos = ($feed && isset($feed['videos'])) ? $feed['videos'] : array();
 
 header('Cache-Control: private, max-age=' . ($stale ? 15 : 30));
@@ -135,6 +146,7 @@ echo json_encode(array(
     'title'      => isset($state['title']) ? $state['title'] : '',
     'startsAt'   => isset($state['startsAt']) ? $state['startsAt'] : null,
     'checkedAt'  => isset($state['fetched_at']) ? (int) $state['fetched_at'] : null,
+    'source'     => isset($state['source']) ? $state['source'] : null,
     'stale'      => $stale,
     'videos'     => $videos,
 ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -142,7 +154,114 @@ exit;
 
 // =====================================================================
 
-function ytl_check_live()
+function ytl_check_live($previous, $feed, $feedFile)
+{
+    $key = ytl_api_key();
+    if ($key !== '') {
+        try {
+            return ytl_check_live_api($key, $previous, $feedFile);
+        } catch (Exception $e) {
+            error_log('[api/live.php] YouTube API check failed, using page check: ' . $e->getMessage());
+        }
+    }
+    $out = ytl_check_live_page();
+    $out['source'] = 'youtube-page';
+    return $out;
+}
+
+/**
+ * The API key, from (first match wins):
+ *   1. the JHSV_YT_API_KEY environment variable, or
+ *   2. a file OUTSIDE the public website folder:
+ *        <hosting home>/jhsv-secrets/youtube-api-key.txt
+ *      i.e. two levels above this file (public_html/api/live.php ->
+ *      ~/jhsv-secrets/), so it can never be downloaded, or
+ *   3. api/cache/youtube-api-key.txt as a fallback for hosts that only
+ *      allow files inside the website folder. api/cache/ is blocked by
+ *      api/cache/.htaccess and ignored by Git.
+ * The file holds just the key on one line.
+ */
+function ytl_api_key()
+{
+    $candidates = array();
+    $env = getenv('JHSV_YT_API_KEY');
+    if (is_string($env) && $env !== '') { $candidates[] = $env; }
+    foreach (array(dirname(__DIR__, 2) . '/jhsv-secrets/youtube-api-key.txt', __DIR__ . '/cache/youtube-api-key.txt') as $file) {
+        if (is_file($file) && is_readable($file)) {
+            $raw = @file_get_contents($file, false, null, 0, 512);
+            if ($raw !== false) { $candidates[] = $raw; }
+        }
+    }
+    foreach ($candidates as $c) {
+        $c = trim($c);
+        if (preg_match('/^[A-Za-z0-9_-]{30,100}$/', $c)) { return $c; }
+    }
+    return '';
+}
+
+/**
+ * Official API check: newest feed videos (+ the last known live video)
+ * -> videos.list -> liveBroadcastContent "live" / "upcoming" / "none".
+ * Also refreshes the recent-uploads cache from the same feed read.
+ */
+function ytl_check_live_api($key, $previous, $feedFile)
+{
+    $videos = ytl_fetch_feed_all();
+    ytl_write_json($feedFile, array('videos' => array_slice($videos, 0, MAX_VIDEOS), 'fetched_at' => time()));
+
+    $ids = array();
+    foreach (array_slice($videos, 0, API_CANDIDATES) as $v) { $ids[] = $v['id']; }
+    if (is_array($previous) && !empty($previous['video']) && preg_match('/^[A-Za-z0-9_-]{11}$/', $previous['video'])) {
+        $ids[] = $previous['video'];
+    }
+    $ids = array_values(array_unique($ids));
+    if (!$ids) { return array('status' => 'offline', 'source' => 'youtube-api'); }
+
+    $url = 'https://www.googleapis.com/youtube/v3/videos?' . http_build_query(array(
+        'part'   => 'snippet,liveStreamingDetails',
+        'id'     => implode(',', $ids),
+        'fields' => 'items(id,snippet(title,channelId,liveBroadcastContent),liveStreamingDetails(actualStartTime,actualEndTime,scheduledStartTime))',
+    ));
+    $data = json_decode(ytl_http($url, array('X-Goog-Api-Key: ' . $key)), true);
+    if (!is_array($data) || !isset($data['items']) || !is_array($data['items'])) {
+        throw new Exception('api: unexpected response');
+    }
+    return ytl_pick_live($data['items']);
+}
+
+/** Choose live > soonest upcoming > offline from videos.list items. */
+function ytl_pick_live($items)
+{
+    $live = null; $upcoming = null; $upStart = PHP_INT_MAX;
+    foreach ($items as $it) {
+        $sn = isset($it['snippet']) ? $it['snippet'] : array();
+        if (!isset($it['id']) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $it['id'])) { continue; }
+        if (isset($sn['channelId']) && $sn['channelId'] !== YT_CHANNEL) { continue; }
+        $lbc = isset($sn['liveBroadcastContent']) ? $sn['liveBroadcastContent'] : 'none';
+        $ld  = isset($it['liveStreamingDetails']) ? $it['liveStreamingDetails'] : array();
+        if ($lbc === 'live' && empty($ld['actualEndTime'])) {
+            $live = $it; break;
+        }
+        if ($lbc === 'upcoming') {
+            $t = !empty($ld['scheduledStartTime']) ? strtotime($ld['scheduledStartTime']) : false;
+            // Ignore stale "upcoming" placeholders scheduled long in the past.
+            if ($t !== false && $t < time() - 6 * 3600) { continue; }
+            $t = $t === false ? PHP_INT_MAX - 1 : $t;
+            if ($t < $upStart) { $upStart = $t; $upcoming = $it; }
+        }
+    }
+    if ($live) {
+        return array('status' => 'live', 'video' => $live['id'], 'title' => trim($live['snippet']['title']), 'source' => 'youtube-api');
+    }
+    if ($upcoming) {
+        $out = array('status' => 'upcoming', 'video' => $upcoming['id'], 'title' => trim($upcoming['snippet']['title']), 'source' => 'youtube-api');
+        if ($upStart < PHP_INT_MAX - 1) { $out['startsAt'] = $upStart; }
+        return $out;
+    }
+    return array('status' => 'offline', 'source' => 'youtube-api');
+}
+
+function ytl_check_live_page()
 {
     $html = ytl_http('https://www.youtube.com/channel/' . YT_CHANNEL . '/live');
 
@@ -187,6 +306,11 @@ function ytl_find_video_id($html)
 /** Latest uploads from the channel's public RSS feed. */
 function ytl_fetch_feed()
 {
+    return array_slice(ytl_fetch_feed_all(), 0, MAX_VIDEOS);
+}
+
+function ytl_fetch_feed_all()
+{
     $xml = ytl_http('https://www.youtube.com/feeds/videos.xml?channel_id=' . YT_CHANNEL);
     $prev = libxml_use_internal_errors(true);
     $doc = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA);
@@ -206,15 +330,16 @@ function ytl_fetch_feed()
     }
     // Newest first by publish date.
     usort($out, function ($a, $b) { return strcmp($b['published'], $a['published']); });
-    return array_slice($out, 0, MAX_VIDEOS);
+    return $out;
 }
 
-function ytl_http($url)
+function ytl_http($url, $extraHeaders = array())
 {
-    if (strpos($url, 'https://www.youtube.com/') !== 0) {
+    $isApi = strpos($url, 'https://www.googleapis.com/youtube/v3/') === 0;
+    if (!$isApi && strpos($url, 'https://www.youtube.com/') !== 0) {
         throw new Exception('http: refusing non-YouTube URL');
     }
-    $headers = array(
+    $headers = $isApi ? array_merge(array('Accept: application/json'), $extraHeaders) : array(
         'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
         'Accept-Language: en-US,en;q=0.9',
         // Skip the EU-style cookie consent interstitial.
@@ -242,7 +367,7 @@ function ytl_http($url)
         $err    = curl_error($ch);
         curl_close($ch);
         if ($body === false) { throw new Exception('curl: ' . $err); }
-        if (strpos($final, 'https://www.youtube.com/') !== 0) {
+        if (strpos($final, $isApi ? 'https://www.googleapis.com/' : 'https://www.youtube.com/') !== 0) {
             throw new Exception('http: redirected off YouTube (' . parse_url($final, PHP_URL_HOST) . ')');
         }
     } else {
@@ -259,7 +384,17 @@ function ytl_http($url)
             }
         }
     }
-    if ($status !== 200) { throw new Exception('http ' . $status); }
+    if ($status !== 200) {
+        // For API errors, log Google's reason (e.g. quotaExceeded, keyInvalid,
+        // API_KEY_IP_ADDRESS_BLOCKED). Never log the key or request headers.
+        $reason = '';
+        if ($isApi) {
+            $err = json_decode((string) $body, true);
+            if (isset($err['error']['errors'][0]['reason'])) { $reason = ' ' . $err['error']['errors'][0]['reason']; }
+            if (isset($err['error']['details'][0]['reason'])) { $reason .= ' ' . $err['error']['details'][0]['reason']; }
+        }
+        throw new Exception('http ' . $status . preg_replace('/[^A-Za-z0-9_ ]/', '', $reason));
+    }
     if (strlen($body) > MAX_BODY) { throw new Exception('http: response too large'); }
     return $body;
 }
