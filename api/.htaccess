@@ -1,4 +1,4 @@
-# /api/ serves exactly one thing: events.php.
+# /api/ serves exactly two things: events.php and live.php.
 # Everything else in this folder (backups like events.php.bak, editor
 # swap files, the cache folder, stray uploads) is refused.
 
@@ -8,6 +8,6 @@ Options -Indexes
   Require all denied
 </FilesMatch>
 
-<Files "events.php">
+<FilesMatch "^(events|live)\.php$">
   Require all granted
-</Files>
+</FilesMatch>
