@@ -581,7 +581,91 @@
       hydrateChannel(ytChannelId, livePlayer, broadcastGrid);
     }
 
+    // Preferred source: our own /api/live.php, which checks YouTube from
+    // the server (live / upcoming / offline + recent uploads). If it is
+    // unavailable (e.g. a local preview without PHP), fall back to the
+    // older browser-side method below.
     function hydrateChannel(channelId, player, grid) {
+      var onLivePage = !!document.querySelector('.live-stage');
+
+      fetchLiveStatus()
+        .then(function (data) {
+          applyServerStatus(channelId, player, grid, data);
+          if (onLivePage) startLivePolling(channelId, player, grid);
+        })
+        .catch(function (err) {
+          if (window.console && console.warn) {
+            console.warn('JHSV: /api/live.php unavailable, using browser fallback.', err);
+          }
+          hydrateChannelFallback(channelId, player, grid);
+        });
+    }
+
+    function fetchLiveStatus() {
+      return fetch('/api/live.php', { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !data.status || data.status === 'unknown') throw new Error('No status');
+          return data;
+        });
+    }
+
+    function applyServerStatus(channelId, player, grid, data) {
+      var videos = (data.videos || []).filter(function (v) {
+        return v && /^[A-Za-z0-9_-]{11}$/.test(v.id || '');
+      }).map(function (v) {
+        return {
+          id: v.id,
+          title: v.title || 'Untitled',
+          published: v.published || '',
+          thumbnail: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
+          url: 'https://www.youtube.com/watch?v=' + v.id
+        };
+      });
+
+      var status = data.status;
+      var liveId = /^[A-Za-z0-9_-]{11}$/.test(data.video || '') ? data.video : '';
+      var featured;
+
+      if (status === 'live' || status === 'upcoming') {
+        featured = {
+          id: liveId,
+          channel: liveId ? '' : channelId,   // no id: embed the channel's live slot
+          title: data.title || (status === 'live' ? 'Live now' : 'Upcoming service')
+        };
+      } else {
+        featured = videos[0] || null;
+      }
+
+      if (player && featured) renderLivePlayer(player, featured);
+      if (grid) {
+        var rest = videos.filter(function (v) { return !featured || v.id !== featured.id; });
+        renderBroadcasts(grid, rest.slice(0, 3));
+      }
+      applyLiveStatus(status);
+    }
+
+    // Re-check every 60 seconds while the Live page is open and visible,
+    // so it switches to the stream when the service starts (and back).
+    function startLivePolling(channelId, player, grid) {
+      var timer = null;
+      function tick() {
+        if (document.hidden) return;
+        fetchLiveStatus()
+          .then(function (data) { applyServerStatus(channelId, player, grid, data); })
+          .catch(function () { /* keep showing what we have */ });
+      }
+      timer = setInterval(tick, 60 * 1000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) tick();
+      });
+      return timer;
+    }
+
+    function hydrateChannelFallback(channelId, player, grid) {
       var cacheKey = 'jhsv_yt_v3_' + channelId;
       var cacheTtl = 60 * 60 * 1000; // 1 hour
       var rssUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId;
@@ -612,20 +696,22 @@
       }
 
       if (document.querySelector('.live-stage')) {
-        checkChannelLive(channelId).then(applyLiveStatus);
+        checkChannelLive(channelId).then(function (live) {
+          applyLiveStatus(live ? 'live' : 'offline');
+        });
       }
     }
 
-    function applyLiveStatus(isLive) {
+    // status: 'live' | 'upcoming' | 'offline'
+    function applyLiveStatus(status) {
       var stage = document.querySelector('.live-stage');
       var label = document.querySelector('[data-live-label]');
       if (!stage || !label) return;
-      if (isLive) {
-        stage.dataset.live = 'true';
-        label.textContent = 'Live';
-      } else {
-        stage.dataset.live = 'false';
-      }
+      stage.dataset.live = status === 'live' ? 'true' : 'false';
+      stage.dataset.liveState = status;
+      label.textContent = status === 'live' ? 'Live'
+        : status === 'upcoming' ? 'Starting soon'
+        : 'Recent service';
     }
 
     function checkChannelLive(channelId) {
@@ -749,10 +835,13 @@
     }
 
     function renderLivePlayer(player, latest) {
+      var key = latest.id || ('channel:' + (latest.channel || ''));
+      if (player.dataset.playing === key) return;   // don't interrupt playback
+      player.dataset.playing = key;
       var iframe = document.createElement('iframe');
-      iframe.src = 'https://www.youtube.com/embed/'
-        + encodeURIComponent(latest.id)
-        + '?rel=0&modestbranding=1';
+      iframe.src = latest.id
+        ? 'https://www.youtube.com/embed/' + encodeURIComponent(latest.id) + '?rel=0&modestbranding=1'
+        : 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(latest.channel) + '&rel=0&modestbranding=1';
       iframe.title = latest.title || 'Latest broadcast from Jesus House SV';
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
